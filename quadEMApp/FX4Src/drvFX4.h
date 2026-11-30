@@ -22,16 +22,16 @@
 #include <IXNetSystem.h>
 #include <IXWebSocket.h>
 #include <msgpack.hpp>
+#include <cadef.h>
 
 typedef enum {
-    gateLevelLow = 0,
-    gateLevelHigh = 1,
-    gateLevelUnknown = 2
+    triggerLevelLow = 0,
+    triggerLevelHigh = 1,
 } gateLevel_t;
 
 typedef enum {
     adcEvent,
-    gateEvent,
+    triggerEvent,
 } eventType_t;
 
 typedef struct {
@@ -100,6 +100,7 @@ private:
     std::mutex wsMutex_;
     std::atomic<bool> FX4Connected_;
     std::atomic<bool> wsStopping_;
+    std::string FX4_ipAddress_;
     std::string wsUri_;
 
     static constexpr int FX4_NUM_CHANS = 4;
@@ -110,20 +111,28 @@ private:
             "/fx4/adc/channel_3/value",
             "/fx4/adc/channel_4/value"
         };
-    static inline const std::string GATE_PATH = "/fx4/gpio_0/22/readback/value";
+    static inline const std::string TRIGGER_PATH = "/fx4/qep_0/position_counter/value";
 
     std::array<std::list<ADCSample>, FX4_NUM_CHANS> adcCache_;
     epicsInt64 startTime_;
-    gateLevel_t gateLevel_;
+    bool triggerLevel_;
+    epicsInt32 triggerCount_;
+    int transitionsDetected_;
+    int pointsCollected_;
+    epicsUInt64 messageCounter_;
     bool synchronized_;
     bool timestampMismatch_;
     bool triggerActive_;
     int numTriggerValues_;
-
+    int numCallbacks_;
     int triggerMode_;
     int triggerPolarity_;
     int acquireMode_;
     int numAverage_;
+    chid triggerCounterResetChid_;
+    chid triggerLevelChid_;
+    struct ca_client_context* CA_ctx_;
+    bool thread_ctx_;
 };
 
 #endif
