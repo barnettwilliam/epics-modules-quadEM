@@ -854,6 +854,8 @@ asynStatus drvTetrAMM::readStatus()
     writeReadMeter();
     if (strncmp(inString_, "HVS:OFF", sizeof(inString_)) == 0) {
         setIntegerParam(P_HVSReadback, 0);
+    } else if (strncmp(inString_, "HVS:ON", sizeof(inString_)) == 0) {
+        setIntegerParam(P_HVSReadback, 1);
     } else {
         setIntegerParam(P_HVSReadback, 1);
         if (sscanf(inString_, "HVS:%lf", &biasVoltage) != 1) goto error;
