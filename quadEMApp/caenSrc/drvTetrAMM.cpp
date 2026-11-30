@@ -670,6 +670,7 @@ asynStatus drvTetrAMM::setAveragingTime(epicsFloat64 value)
   */
 asynStatus drvTetrAMM::setBiasState(epicsInt32 value) 
 {
+    int prevAcquiring;
     asynStatus status;
     bool setBiasComplete = false;
     double enableTime = 0;
@@ -686,6 +687,8 @@ asynStatus drvTetrAMM::setBiasState(epicsInt32 value)
     if (value) {
         // Wait for the meter's bias module state to be enabled before setting the voltage
         // otherwise the meter returns an error.
+        prevAcquiring = acquiring_;
+        if (prevAcquiring) setAcquire(0);
         while(!setBiasComplete && enableTime < TetrAMM_COMMAND_TIMEOUT){
             epicsThreadSleep(pollTime);
             enableTime += pollTime;
@@ -693,6 +696,7 @@ asynStatus drvTetrAMM::setBiasState(epicsInt32 value)
             status = writeReadMeter();
             setBiasComplete = strstr(inString_, "OFF") == 0;
         }
+        if (prevAcquiring) setAcquire(1);
 
         if (setBiasComplete) {
             double biasVoltage;
